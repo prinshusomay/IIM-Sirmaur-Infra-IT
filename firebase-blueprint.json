@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user in the system (Student, Staff, or Admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Full name of the user" },
+        "email": { "type": "string", "format": "email", "description": "IIM Sirmaur email address" },
+        "role": { "type": "string", "enum": ["student", "staff", "admin"], "description": "User role" },
+        "hostel": { "type": "string", "description": "Hostel name (Yajur, Atharva, Admin Block)" },
+        "floor": { "type": "string", "description": "Floor number" },
+        "room": { "type": "string", "description": "Room number" },
+        "mobile": { "type": "string", "description": "Mobile number" },
+        "regNo": { "type": "string", "description": "Registration number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of account creation" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Represents a complaint submitted by a student.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "description": "Short ID like C23" },
+        "userId": { "type": "string", "description": "UID of the student who submitted the complaint" },
+        "name": { "type": "string", "description": "Name of the student" },
+        "email": { "type": "string", "description": "Email of the student" },
+        "hostel": { "type": "string", "description": "Hostel of the student" },
+        "floor": { "type": "string", "description": "Floor of the student" },
+        "room": { "type": "string", "description": "Room of the student" },
+        "category": { "type": "string", "enum": ["Electrical", "Plumbing", "Infrastructure", "IT", "Other"], "description": "Category of the complaint" },
+        "description": { "type": "string", "description": "Detailed description of the issue" },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Resolved"], "description": "Current status of the complaint" },
+        "assignedTo": { "type": "string", "description": "UID of the staff member assigned to the complaint" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of submission" },
+        "statusHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "string" },
+              "updatedBy": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "feedback": {
+          "type": "object",
+          "properties": {
+            "rating": { "type": "number" },
+            "comment": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "required": ["complaintId", "userId", "category", "description", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "Collection of users."
+    },
+    "/complaints/{complaintId}": {
+      "schema": "Complaint",
+      "description": "Collection of complaints."
+    }
+  }
+}

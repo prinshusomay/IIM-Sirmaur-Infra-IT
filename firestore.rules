@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: email (IIM Sirmaur email)
+    // Fields:
+    //   - uid: string (required) - Same as email for consistency
+    //   - name: string (required) - Full name
+    //   - email: string (required) - IIM Sirmaur email
+    //   - role: string (required) - student, staff, admin
+    //   - hostel: string (optional) - Hostel name
+    //   - floor: string (optional) - Floor number
+    //   - room: string (optional) - Room number
+    //   - mobile: string (optional) - Mobile number
+    //   - regNo: string (optional) - Registration number
+    //   - createdAt: timestamp (optional) - Account creation
+    //
+    // Collection: complaints
+    // Document ID: complaintId
+    // Fields:
+    //   - complaintId: string (required) - Short ID
+    //   - userId: string (required) - Student UID
+    //   - name: string (required) - Student name
+    //   - email: string (required) - Student email
+    //   - hostel: string (required) - Student hostel
+    //   - floor: string (required) - Student floor
+    //   - room: string (required) - Student room
+    //   - category: string (required) - Electrical, Plumbing, Infrastructure, IT, Other
+    //   - description: string (required) - Issue description
+    //   - status: string (required) - Pending, In Progress, Resolved
+    //   - assignedTo: string (optional) - Staff UID
+    //   - createdAt: timestamp (required) - Submission time
+    //   - statusHistory: list (optional) - History of status updates
+    //   - feedback: map (optional) - Student feedback
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(email) {
+      return isAuthenticated() && request.auth.token.email == email;
+    }
+    
+    function getUserData() {
+      let path = /databases/$(database)/documents/users/$(request.auth.token.email);
+      return exists(path) ? get(path).data : null;
+    }
+    
+    function isPrimaryAdmin() {
+      return isAuthenticated() && request.auth.token.email == "prinshusomay21@gmail.com";
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.token.email)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.role == 'admin');
+    }
+    
+    function isStaff() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.token.email)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.role == 'staff';
+    }
+    
+    function isStudent() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.token.email)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.role == 'student';
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() > 0 &&
+             data.name is string && data.name.size() > 0 &&
+             data.email is string && (data.email.matches("^[a-zA-Z0-9._%+-]+@iimsirmaur\\.ac\\.in$") || data.email == "prinshusomay21@gmail.com") &&
+             data.role in ['student', 'staff', 'admin'];
+    }
+
+    function isValidComplaint(data) {
+      return data.complaintId is string && data.complaintId.size() > 0 &&
+             data.userId is string && data.userId.size() > 0 &&
+             data.category in ['Electrical', 'Plumbing', 'Infrastructure', 'IT', 'Other'] &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 2000 &&
+             data.status in ['Pending', 'In Progress', 'Resolved'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{email} {
+      // Allow authenticated users to read profiles (needed for dashboard)
+      allow read: if isAuthenticated();
+      
+      // Allow the primary admin or the user themselves to write
+      allow write: if isPrimaryAdmin() || (isAuthenticated() && request.auth.token.email == email);
+    }
+
+    match /test/{doc} {
+      allow read, write: if true;
+    }
+
+    match /complaints/{complaintId} {
+      // Students can read their own complaints. Admin can read all. Staff can read assigned.
+      allow read: if isAuthenticated() && 
+                    (isAdmin() || 
+                     resource.data.userId == request.auth.token.email || 
+                     resource.data.assignedTo == request.auth.token.email);
+      
+      // Students can create complaints.
+      allow create: if isStudent() && 
+                      isValidComplaint(request.resource.data) && 
+                      request.resource.data.userId == request.auth.token.email &&
+                      request.resource.data.status == 'Pending';
+      
+      // Admin can update any field.
+      // Staff can update status and statusHistory of assigned complaints.
+      // Students can update feedback of their own resolved complaints.
+      allow update: if isAdmin() || 
+                      (isStaff() && 
+                       resource.data.assignedTo == request.auth.token.email && 
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusHistory']) &&
+                       isValidComplaint(request.resource.data)) ||
+                      (isOwner(resource.data.userId) && 
+                       resource.data.status == 'Resolved' &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback']) &&
+                       isValidComplaint(request.resource.data));
+    }
+  }
+}

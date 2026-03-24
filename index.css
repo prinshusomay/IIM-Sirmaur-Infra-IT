@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-iim-blue: #1a5b96;
+  --color-iim-yellow: #febb02;
+  --color-iim-dark-blue: #134778;
+  --color-iim-gold: #D4AF37;
+  
+  --radius-premium: 2.5rem;
+  --radius-pill: 9999px;
+  
+  --shadow-premium: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+  --shadow-premium-hover: 0 30px 60px -12px rgba(0, 0, 0, 0.15);
+  --shadow-glow: 0 0 20px rgba(26, 91, 150, 0.2);
+}
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased font-sans transition-colors duration-700 selection:bg-iim-blue/10 selection:text-iim-blue;
+    scroll-behavior: smooth;
+  }
+  
+  .dark body {
+    @apply bg-[#050505] text-stone-100;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/70 backdrop-blur-2xl border border-white/20 shadow-premium;
+  }
+  
+  .dark .glass {
+    @apply bg-stone-900/40 border-stone-800/30 shadow-none;
+  }
+  
+  .premium-card {
+    @apply bg-white rounded-premium border border-stone-100 shadow-premium transition-all duration-700 hover:shadow-premium-hover hover:-translate-y-2;
+  }
+  
+  .dark .premium-card {
+    @apply bg-stone-900/50 border-stone-800/50 shadow-none hover:bg-stone-800/40;
+  }
+  
+  .premium-input {
+    @apply w-full px-8 py-5 rounded-2xl bg-stone-50 border border-stone-100 focus:bg-white focus:border-iim-blue focus:ring-8 focus:ring-iim-blue/5 transition-all duration-500 outline-none text-stone-900 font-medium placeholder:text-stone-400;
+  }
+  
+  .dark .premium-input {
+    @apply bg-stone-900 border-stone-800 text-stone-100 focus:bg-black focus:border-iim-blue focus:ring-iim-blue/10;
+  }
+  
+  .premium-button-primary {
+    @apply relative overflow-hidden px-10 py-5 rounded-pill font-heading font-bold text-xs tracking-[0.2em] uppercase transition-all duration-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed bg-iim-blue text-white shadow-2xl shadow-iim-blue/20 hover:shadow-iim-blue/40 hover:-translate-y-1 hover:scale-[1.02];
+  }
+  
+  .premium-button-secondary {
+    @apply relative overflow-hidden px-10 py-5 rounded-pill font-heading font-bold text-xs tracking-[0.2em] uppercase transition-all duration-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed bg-white text-iim-blue border border-stone-100 shadow-sm hover:bg-stone-50 hover:border-stone-200;
+  }
+  
+  .dark .premium-button-secondary {
+    @apply bg-stone-900 text-stone-100 border-stone-800 hover:bg-stone-800;
+  }
+
+  .text-gradient-gold {
+    @apply bg-clip-text text-transparent bg-gradient-to-br from-iim-yellow via-amber-400 to-iim-gold;
+  }
+
+  .premium-badge {
+    @apply px-5 py-2 rounded-xl text-[9px] font-bold uppercase tracking-[0.3em] border transition-all duration-500;
+  }
+
+  .premium-badge-blue {
+    @apply px-5 py-2 rounded-xl text-[9px] font-bold uppercase tracking-[0.3em] border transition-all duration-500 bg-iim-blue/5 text-iim-blue border-iim-blue/10 dark:bg-iim-yellow/5 dark:text-iim-yellow dark:border-iim-yellow/10;
+  }
+
+  .luxury-border {
+    @apply border border-stone-100 dark:border-stone-800/50;
+  }
+
+  .micro-touch {
+    @apply transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] cursor-pointer;
+  }
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-stone-50;
+}
+
+.dark ::-webkit-scrollbar-track {
+  @apply bg-stone-950;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-stone-200 rounded-full border-4 border-solid border-stone-50 hover:bg-stone-300 transition-all;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-stone-800 border-stone-950 hover:bg-stone-700;
+}
